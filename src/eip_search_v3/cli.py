@@ -108,6 +108,18 @@ class LabKind(StrEnum):
     dockerfile = "dockerfile"
 
 
+class LabClassification(StrEnum):
+    vulnerability_lab = "vulnerability_lab"
+    not_vulnerability_lab = "not_vulnerability_lab"
+    uncertain = "uncertain"
+
+
+class LabSafety(StrEnum):
+    exclude_malicious = "exclude_malicious"
+    suspicious = "suspicious"
+    malicious = "malicious"
+
+
 class AnalysisAvailability(StrEnum):
     all = "all"
     available = "available"
@@ -879,6 +891,20 @@ def lab_search(
     analysis: Annotated[
         AnalysisAvailability, typer.Option("--analysis", help="Filter stored analysis presence.")
     ] = AnalysisAvailability.all,
+    classification: Annotated[
+        LabClassification | None,
+        typer.Option(
+            "--classification",
+            help="Filter by stored model lab classification.",
+        ),
+    ] = None,
+    safety: Annotated[
+        LabSafety | None,
+        typer.Option(
+            "--safety",
+            help="Filter by stored model safety-review verdict or exclude malicious verdicts.",
+        ),
+    ] = None,
     include_analysis: Annotated[
         bool,
         typer.Option("--include-analysis", help="Render stored analysis; requires limit <= 10."),
@@ -896,7 +922,14 @@ def lab_search(
     if include_analysis and limit > 10:
         raise typer.BadParameter("--include-analysis requires --limit 10 or lower")
     params = _params(
-        q=query, kind=kind, association=association, analysis=analysis, limit=limit, cursor=cursor
+        q=query,
+        kind=kind,
+        association=association,
+        analysis=analysis,
+        classification=classification,
+        safety=safety,
+        limit=limit,
+        cursor=cursor,
     )
     _execute(
         ctx,

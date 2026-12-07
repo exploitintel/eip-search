@@ -215,6 +215,7 @@ need to distinguish no matches from an unavailable code index.
 
 ```sh
 eip-search lab search CVE-2024 --kind compose
+eip-search lab search --classification vulnerability_lab --safety exclude_malicious
 eip-search lab search --association unlinked --analysis pending
 eip-search lab search CVE-2024 --include-analysis --limit 5
 eip-search lab screenshot 43471308592392 --output lab.png
