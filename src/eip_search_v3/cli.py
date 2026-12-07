@@ -89,6 +89,19 @@ class Association(StrEnum):
     unlinked = "unlinked"
 
 
+class PocClassification(StrEnum):
+    exploit = "exploit"
+    scanner = "scanner"
+    writeup = "writeup"
+    stub = "stub"
+
+
+class PocSafety(StrEnum):
+    exclude_trojan = "exclude_trojan"
+    suspicious = "suspicious"
+    trojan = "trojan"
+
+
 class LabKind(StrEnum):
     all = "all"
     compose = "compose"
@@ -426,6 +439,17 @@ def vuln_search(
             "--with-artifacts", help="Require artifact_count > 0; this is broader than PoCs."
         ),
     ] = False,
+    with_pocs: Annotated[
+        bool,
+        typer.Option("--with-pocs", help="Require at least one linked PoC artifact."),
+    ] = False,
+    with_exploit_pocs: Annotated[
+        bool,
+        typer.Option(
+            "--with-exploit-pocs",
+            help="Require a linked exploit-classified PoC without a trojan backdoor verdict.",
+        ),
+    ] = False,
     sort: Annotated[VulnSort, typer.Option("--sort", help="API-owned result ordering.")] = (
         VulnSort.published
     ),
@@ -453,6 +477,8 @@ def vuln_search(
         ransomware=ransomware,
         nuclei=nuclei,
         with_artifacts=with_artifacts,
+        with_pocs=with_pocs,
+        with_exploit_pocs=with_exploit_pocs,
         sort=sort,
         limit=limit,
         cursor=cursor,
@@ -567,6 +593,20 @@ def exploit_search(
         Association,
         typer.Option("--association", help="Include all, CVE-linked, or unlinked artifacts."),
     ] = Association.all,
+    classification: Annotated[
+        PocClassification | None,
+        typer.Option(
+            "--classification",
+            help="Filter by stored model technical classification.",
+        ),
+    ] = None,
+    safety: Annotated[
+        PocSafety | None,
+        typer.Option(
+            "--safety",
+            help="Filter by stored model backdoor-review verdict or exclude trojan verdicts.",
+        ),
+    ] = None,
     language: Annotated[
         str | None, typer.Option("--language", "-l", help="Source-native language label.")
     ] = None,
@@ -605,6 +645,8 @@ def exploit_search(
         source=source,
         catalog_kind=catalog_kind,
         association=association,
+        classification=classification,
+        safety=safety,
         language=language,
         source_date_from=source_date_from,
         source_date_to=source_date_to,

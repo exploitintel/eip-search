@@ -108,6 +108,10 @@ def test_parameters_are_forwarded_without_local_reordering(runner: CliRunner, fa
             "exploitdb-exploit",
             "--association",
             "unlinked",
+            "--classification",
+            "exploit",
+            "--safety",
+            "exclude_trojan",
             "--language",
             "Python",
             "--source-date-from",
@@ -131,6 +135,8 @@ def test_parameters_are_forwarded_without_local_reordering(runner: CliRunner, fa
         ("source", "exploitdb"),
         ("catalog_kind", "exploitdb-exploit"),
         ("association", "unlinked"),
+        ("classification", "exploit"),
+        ("safety", "exclude_trojan"),
         ("language", "Python"),
         ("source_date_from", "2025-01-01"),
         ("source_date_to", "2026-01-01"),
@@ -138,6 +144,22 @@ def test_parameters_are_forwarded_without_local_reordering(runner: CliRunner, fa
         ("limit", 5),
         ("cursor", "opaque-value"),
     ]
+
+    vuln_result = runner.invoke(
+        cli.app,
+        ["vuln", "search", "apache", "--with-pocs", "--with-exploit-pocs", "--json"],
+    )
+    assert vuln_result.exit_code == 0, vuln_result.output
+    assert fake_api.instances[-1].calls[-1] == (
+        "vulnerabilities",
+        [
+            ("q", "apache"),
+            ("with_pocs", True),
+            ("with_exploit_pocs", True),
+            ("sort", "published"),
+            ("limit", 25),
+        ],
+    )
 
 
 def test_code_search_scope_is_forwarded_without_client_side_derivation(
@@ -212,6 +234,8 @@ def test_code_search_accepts_unicode_word_terms(runner: CliRunner, fake_api, que
         ["vuln", "show", "CVE-2026-1000", "--section", "pocs", "--all"],
         ["vuln", "show", "CVE-123"],
         ["exploit", "search", "--author-id", "9000000000000001"],
+        ["exploit", "search", "--classification", "verified"],
+        ["exploit", "search", "--safety", "safe"],
         ["author", "show", "0"],
     ],
 )
