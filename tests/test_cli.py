@@ -161,6 +161,35 @@ def test_parameters_are_forwarded_without_local_reordering(runner: CliRunner, fa
         ],
     )
 
+    lab_result = runner.invoke(
+        cli.app,
+        [
+            "lab",
+            "search",
+            "log4j",
+            "--kind",
+            "compose",
+            "--classification",
+            "vulnerability_lab",
+            "--safety",
+            "exclude_malicious",
+            "--json",
+        ],
+    )
+    assert lab_result.exit_code == 0, lab_result.output
+    assert fake_api.instances[-1].calls[-1] == (
+        "labs",
+        [
+            ("q", "log4j"),
+            ("kind", "compose"),
+            ("association", "all"),
+            ("analysis", "all"),
+            ("classification", "vulnerability_lab"),
+            ("safety", "exclude_malicious"),
+            ("limit", 10),
+        ],
+    )
+
 
 def test_code_search_scope_is_forwarded_without_client_side_derivation(
     runner: CliRunner, fake_api
@@ -221,6 +250,8 @@ def test_code_search_accepts_unicode_word_terms(runner: CliRunner, fake_api, que
             "2026-01-01",
         ],
         ["exploit", "search", "--source-date-from", "yesterday"],
+        ["lab", "search", "--classification", "runnable"],
+        ["lab", "search", "--safety", "safe"],
         ["code", "x"],
         ["code", "x" * 201],
         ["code", "!!"],
