@@ -124,7 +124,9 @@ eip-search vuln search --cisa-kev --sort epss --limit 20
 
 Package names require an exact ecosystem. Vendor, product, ecosystem, package,
 and CWE values remain source-native. `--with-artifacts` means the API's
-`artifact_count > 0`; it is not presented as a "has PoC" predicate.
+`artifact_count > 0`; use `--with-pocs` for `poc_count > 0` or
+`--with-exploit-pocs` for at least one linked PoC whose stored technical
+classification is `exploit` without a `trojan` backdoor verdict.
 
 Vulnerability detail includes exploitation context, affected ranges, PoCs,
 Nuclei, labs, references, and accepted research resources when present:
@@ -151,6 +153,7 @@ Exploit search includes CVE-unlinked artifacts:
 eip-search exploit search CVE-2024-3400
 eip-search exploit search --association unlinked
 eip-search exploit search --source exploitdb --catalog-kind exploitdb-exploit
+eip-search exploit search --classification exploit --safety exclude_trojan
 eip-search exploit search --language Python --source-date-from 2026-01-01
 ```
 
