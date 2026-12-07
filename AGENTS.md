@@ -89,7 +89,7 @@ green single-interpreter run locally is not proof.
 
 ## Working in this repository
 
-Work on a short-lived topic branch named `feat/`, `fix/`, `chore/`, `docs/`, or
-`agent/` plus a short slug, and open a pull request; never commit to `main`.
-Inspect status and preserve unrelated work before editing. Commits, PRs,
-merges, package publication, and deployment require operator authorization.
+Follow the workspace `AGENTS.md` branching, self-review, pull-request, and
+deployment rules (`feat/`, `fix/`, `chore/`, or `docs/` topic branches; never
+commit to `main`; inspect status and preserve unrelated work before editing;
+package publication and deployment require explicit authorization).
